@@ -1,0 +1,8 @@
+{
+  "name": "pool-functions",
+  "version": "1.0.0",
+  "description": "Netlify functions for pool water test strip analysis",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.27.0"
+  }
+}

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>בדיקת מי בריכה - Pool Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #0083b0;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .upload-area {
+            border: 3px dashed #00b4db;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f0f9ff;
+        }
+
+        .upload-area:hover {
+            background: #e0f2fe;
+            border-color: #0083b0;
+        }
+
+        .upload-area.has-image {
+            padding: 10px;
+            border-style: solid;
+        }
+
+        .upload-area img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 10px;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #0083b0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .upload-subtext {
+            color: #888;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,131,176,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-right: 4px solid #00b4db;
+        }
+
+        .result-card.good {
+            border-right-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .result-card.warning {
+            border-right-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .result-card.bad {
+            border-right-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .result-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0083b0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #e0f2fe;
+            border-top: 4px solid #0083b0;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fef2f2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .recommendations {
+            margin-top: 20px;
+            padding: 20px;
+            background: #eff6ff;
+            border-radius: 10px;
+            border-right: 4px solid #3b82f6;
+        }
+
+        .recommendations h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .recommendations p {
+            color: #1e3a8a;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏊 בדיקת מי בריכה</h1>
+        <p class="subtitle">צלמו את סטיק הבדיקה וקבלו ניתוח מיידי של איכות המים</p>
+
+        <label for="fileInput" class="upload-area" id="uploadArea">
+            <div id="uploadContent">
+                <div class="upload-icon">📸</div>
+                <div class="upload-text">לחצו להעלאת תמונה</div>
+                <div class="upload-subtext">או גררו תמונה לכאן</div>
+            </div>
+        </label>
+        <input type="file" id="fileInput" accept="image/*" capture="environment">
+
+        <button class="btn" id="analyzeBtn" disabled>נתח את התמונה</button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>מנתח את התמונה...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="results" id="results">
+            <div id="resultsContent"></div>
+            <div class="recommendations" id="recommendations" style="display:none;">
+                <h3>📋 המלצות</h3>
+                <p id="recommendationsText"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const uploadContent = document.getElementById('uploadContent');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const resultsContent = document.getElementById('resultsContent');
+        const recommendations = document.getElementById('recommendations');
+        const recommendationsText = document.getElementById('recommendationsText');
+        const errorDiv = document.getElementById('error');
+
+        let imageBase64 = null;
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                imageBase64 = event.target.result;
+
+                uploadArea.classList.add('has-image');
+                uploadContent.innerHTML = `<img src="${imageBase64}" alt="תמונת סטיק">`;
+
+                analyzeBtn.disabled = false;
+                results.classList.remove('show');
+                errorDiv.classList.remove('show');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        analyzeBtn.addEventListener('click', async () => {
+            if (!imageBase64) return;
+
+            loading.classList.add('show');
+            results.classList.remove('show');
+            errorDiv.classList.remove('show');
+            analyzeBtn.disabled = true;
+
+            try {
+                const base64Data = imageBase64.split(',')[1];
+                const mediaType = imageBase64.split(';')[0].split(':')[1];
+
+                const response = await fetch('/.netlify/functions/analyze-strip', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        image: base64Data,
+                        mediaType: mediaType
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`שגיאת שרת: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+
+            } catch (err) {
+                console.error(err);
+                errorDiv.textContent = `שגיאה: ${err.message}`;
+                errorDiv.classList.add('show');
+            } finally {
+                loading.classList.remove('show');
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        function displayResults(data) {
+            const labels = {
+                chlorine: 'כלור חופשי (ppm)',
+                ph: 'רמת pH',
+                alkalinity: 'אלקליניות כוללת (ppm)',
+                hardness: 'קשיות מים (ppm)',
+                cyanuricAcid: 'חומצה ציאנורית (ppm)'
+            };
+
+            let html = '';
+            for (const [key, label] of Object.entries(labels)) {
+                if (data[key] !== undefined && data[key] !== null) {
+                    const status = getStatus(key, data[key]);
+                    html += `
+                        <div class="result-card ${status}">
+                            <span class="result-label">${label}</span>
+                            <span class="result-value">${data[key]}</span>
+                        </div>
+                    `;
+                }
+            }
+
+            resultsContent.innerHTML = html;
+
+            if (data.recommendations) {
+                recommendationsText.textContent = data.recommendations;
+                recommendations.style.display = 'block';
+            } else {
+                recommendations.style.display = 'none';
+            }
+
+            results.classList.add('show');
+        }
+
+        function getStatus(key, value) {
+            const ranges = {
+                chlorine: { good: [1, 3], warning: [0.5, 5] },
+                ph: { good: [7.2, 7.6], warning: [7.0, 7.8] },
+                alkalinity: { good: [80, 120], warning: [60, 180] },
+                hardness: { good: [200, 400], warning: [150, 500] },
+                cyanuricAcid: { good: [30, 50], warning: [10, 100] }
+            };
+
+            const range = ranges[key];
+            if (!range) return '';
+
+            const num = parseFloat(value);
+            if (isNaN(num)) return '';
+
+            if (num >= range.good[0] && num <= range.good[1]) return 'good';
+            if (num >= range.warning[0] && num <= range.warning[1]) return 'warning';
+            return 'bad';
+        }
+    </script>
+</body>
+</html>
